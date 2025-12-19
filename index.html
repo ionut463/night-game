@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Night Game PC</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: white;
+    font-family: Arial;
+}
+
+#top {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+    font-size: 20px;
+}
+
+#game {
+    display: flex;
+    height: 75vh;
+}
+
+#left, #right {
+    width: 20%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#center {
+    width: 60%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    text-align: center;
+}
+
+button {
+    width: 80%;
+    height: 70%;
+    font-size: 26px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+}
+
+#door { background: #333; color: white; }
+#cam { background: #111; color: #aaa; }
+
+#overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: red;
+    font-size: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="top">
+    <div>🔋 <span id="battery">100</span>%</div>
+    <div>⏰ <span id="time">12 AM</span></div>
+</div>
+
+<div id="game">
+    <div id="left">
+        <button id="cam" onclick="useCam()">📷 CAM (C)</button>
+    </div>
+
+    <div id="center">
+        <div id="status">Noaptea începe...</div>
+    </div>
+
+    <div id="right">
+        <button id="door" onclick="useDoor()">🚪 UȘĂ (D)</button>
+    </div>
+</div>
+
+<div id="overlay"></div>
+
+<script>
+let pos = 0;
+let battery = 100;
+let door = false;
+let hour = 12;
+let alive = true;
+
+function updateBattery(x) {
+    battery -= x;
+    if (battery < 0) battery = 0;
+    document.getElementById("battery").innerText = battery;
+    if (battery === 0) lose();
+}
+
+function animatronicMove() {
+    if (!alive) return;
+    setTimeout(() => {
+        pos++;
+        if (pos === 1) status("Auzi pași pe hol...");
+        if (pos === 2) status("E chiar lângă ușă.");
+        if (pos >= 3) {
+            if (!door) lose();
+            else {
+                pos = 0;
+                door = false;
+                status("A plecat...");
+            }
+        }
+        animatronicMove();
+    }, Math.random() * 5000 + 4000);
+}
+
+function useCam() {
+    updateBattery(4);
+    if (pos === 0) status("Camera: gol.");
+    if (pos === 1) status("Camera: siluetă.");
+    if (pos >= 2) status("Camera: PERICOL!");
+}
+
+function useDoor() {
+    updateBattery(7);
+    door = true;
+    status("Ușa închisă.");
+}
+
+function status(t) {
+    document.getElementById("status").innerText = t;
+}
+
+function timePass() {
+    if (!alive) return;
+    setTimeout(() => {
+        hour++;
+        if (hour === 13) hour = 1;
+        document.getElementById("time").innerText =
+            hour === 6 ? "6 AM" : hour + " AM";
+        if (hour === 6) win();
+        else timePass();
+    }, 15000);
+}
+
+function lose() {
+    alive = false;
+    showOverlay("😱");
+}
+
+function win() {
+    alive = false;
+    showOverlay("🎉 6 AM");
+}
+
+function showOverlay(text) {
+    const o = document.getElementById("overlay");
+    o.innerText = text;
+    o.style.display = "flex";
+}
+
+document.addEventListener("keydown", e => {
+    if (e.key.toLowerCase() === "c") useCam();
+    if (e.key.toLowerCase() === "d") useDoor();
+});
+
+animatronicMove();
+timePass();
+</script>
+
+</body>
+</html>
